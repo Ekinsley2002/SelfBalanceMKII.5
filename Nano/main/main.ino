@@ -27,6 +27,8 @@ static const float Kp_roll = 0.8, Kd_roll = 0.03;
 
 static float motorOffsets[8] = {0, 0, 0, 0, 0, 0, 0, 0};
 
+const float DEADBAND = 0.5f;
+
 
 // I have to also add a pitch sign and roll sign to ensure my motors are moving in the right direction
 // +1 = front, -1 = back  (for pitch)
@@ -86,6 +88,8 @@ void setup() {
 
 void loop() {
 
+
+  
   // Get the gyroscope and accelerometer data
   if (IMU.gyroscopeAvailable() && IMU.accelerationAvailable()) {
     IMU.readGyroscope(gx, gy, gz);
@@ -121,6 +125,10 @@ void loop() {
   // calculate the roll gyroscope
   float rollGyroscope = previousRoll + gx * dt;
 
+  // Deadband for gyro values in hopes of reducing noise
+  if (fabs(pitchGyroscope) < DEADBAND) pitchGyroscope = 0;
+  if (fabs(rollGyroscope)  < DEADBAND) rollGyroscope  = 0;
+
   // get the filtered pitch
   filteredPitch = effectiveness * pitchGyroscope + (1 - effectiveness) * pitchAcceleration;
 
@@ -137,6 +145,10 @@ void loop() {
   float pitchError = balanceTarget - filteredPitch;
 
   float rollError = balanceTarget - filteredRoll;
+
+  // Create deadband for errors, reducing small noise
+  if (abs(pitchError) < DEADBAND) pitchError = 0.0f;
+  if (abs(rollError) < DEADBAND) rollError = 0.0f;
 
   float correctionPitch = Kp_pitch * pitchError - Kd_pitch * gy;
 
@@ -184,12 +196,14 @@ void loop() {
     Serial.println(" ");
   }
     */
+    
 
   // send the target values to the motors
   sendRobotValues(target);
 
   previousPitch = filteredPitch;
   previousRoll = filteredRoll;
+  
 }
 
 /*

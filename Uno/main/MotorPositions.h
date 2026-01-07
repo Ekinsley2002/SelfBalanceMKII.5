@@ -1,7 +1,7 @@
-const int initialHomePositions[ 8 ] = { 180, 0, 0, 180, 180, 0, 0, 180 };
+const float initialHomePositions[ 8 ] = { 180, 0, 0, 180, 180, 0, 0, 180 };
 
-// ADDED 5 offset moore 25 for x, 35 for y
-const int homePositions[8] = {145, 25, 35, 155, 145, 25, 35, 155};
+// ADDED 5 offset more 25 for x, 35 for y
+const float homePositions[8] = {145, 25, 35, 155, 145, 25, 35, 155};
 
 
 // Stable Gallop Gait 1.0
